@@ -79,21 +79,49 @@ That binding is an extension point. A BEAR.Sunday application composes
 contexts over a neutral `AppModule`, so the module that knows the canonical
 origin is often not the one installing `CsrfModule`. Install
 `withoutSameOriginCheck()` in the shared module, then have the context that
-owns the origin install `SameOriginModule`, which rebinds `AllowedOrigin` — a
-production module reading it from the environment, a test harness naming the
-origin it is about to send:
+owns the origin rebind `AllowedOrigin`:
+
+```php
+use BEAR\Csrf\CsrfModule;
+use BEAR\Csrf\SameOriginEnvModule;
+
+// AppModule::configure()
+$this->install(CsrfModule::withoutSameOriginCheck());
+
+// ProdModule::configure()
+$this->install(new SameOriginEnvModule('APP_ORIGIN'));
+```
+
+When production compiles the DI container, use `SameOriginEnvModule`. It takes
+the *name* of an environment variable and reads it with `getenv()` when the
+injector first resolves `AllowedOrigin`, so the compiled container uses the
+origin of the environment it runs in. A value passed to `SameOriginModule` is
+fixed when the container is compiled. An unset, empty, or malformed variable
+throws `BEAR\Csrf\Exception\LogicException` when `AllowedOrigin` is first
+resolved. With a compiled container that can be when a Resource with a
+`#[SameOrigin]` method is created, so a `GET` can fail even when only `onPost`
+carries the attribute. A build step that creates such a Resource — `composer
+compile` does, for some or all Resources depending on the bear/package
+version — needs the variable too.
+
+Install either module before `CsrfModule` in the same module, with
+`override()`, or from a context module that wraps the shared module: installed
+after `CsrfModule` in the same module, Ray.Di keeps the first binding, so
+`AllowedOrigin` stays null and the gate silently checks nothing.
+
+`SameOriginModule` takes the origin itself, for a test harness naming the
+origin it is about to send or a fixed origin:
 
 ```php
 use BEAR\Csrf\SameOriginModule;
 
-// ProdModule::configure()
-$this->install(new SameOriginModule($_ENV['APP_ORIGIN']));
+// TestModule::configure()
+$this->install(new SameOriginModule('https://example.com'));
 ```
 
 An origin that is not `scheme://host[:port]` — a path, query, credentials, or
 an empty value — throws `InvalidArgumentException` when the module is
-constructed, so a misconfigured environment fails while the injector is built,
-not on the first `#[SameOrigin]` request.
+constructed.
 
 The interceptor stays bound either way; only the value decides. That is a
 contract, not an implementation detail, and a test pins it.

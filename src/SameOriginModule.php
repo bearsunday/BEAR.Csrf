@@ -25,9 +25,12 @@ use function sprintf;
  * from the context that owns the origin:
  *
  * ```php
- * // ProdModule
- * $this->install(new SameOriginModule($_ENV['APP_ORIGIN']));
+ * // TestModule
+ * $this->install(new SameOriginModule('https://example.com'));
  * ```
+ *
+ * The origin is fixed when the DI container is compiled. To read it from the environment
+ * at run time, install {@see SameOriginEnvModule} instead.
  */
 final class SameOriginModule extends AbstractModule
 {
