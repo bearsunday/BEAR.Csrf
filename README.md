@@ -98,12 +98,13 @@ $this->install(new SameOriginEnvModule('APP_ORIGIN'));
 ```
 
 When production compiles the DI container, use `SameOriginEnvModule`. It takes
-the *name* of an environment variable and reads it with Ray.Di's `EnvProvider`
-when the injector first resolves `AllowedOrigin`, so the compiled container
-uses the origin of the environment it runs in. A value passed to
-`SameOriginModule` is fixed when the container is compiled. When
-`AllowedOrigin` is first resolved, an unset variable throws Ray.Di's
-`EnvNotFound`, an empty one `AllowedOriginEnvEmptyException`, and a malformed
+the *name* of an environment variable and reads it with `getenv()` through
+Ray.Di's `EnvProvider` when the injector first resolves `AllowedOrigin`, so the
+compiled container uses the origin of the environment it runs in. A value only
+in `$_ENV` is not read. A value passed to `SameOriginModule` is fixed when the
+container is compiled. When `AllowedOrigin` is first resolved, an unset
+variable throws Ray.Di's `EnvNotFound`, an empty one
+`EmptyAllowedOriginEnvException`, and a malformed
 one `InvalidAllowedOriginEnvException` (both in `BEAR\Csrf\Exception`). With a
 compiled container that can be when a Resource with a `#[SameOrigin]` method is
 created, so a `GET` can fail even when only `onPost` carries the attribute. A

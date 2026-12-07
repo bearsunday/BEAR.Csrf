@@ -18,7 +18,7 @@ use Ray\Di\Scope;
  * Arms the `#[SameOrigin]` gate with the origin read from an environment variable at run time.
  *
  * When `AllowedOrigin` is first resolved, an unset variable throws {@see \Ray\Di\Exception\EnvNotFound},
- * an empty one {@see \BEAR\Csrf\Exception\AllowedOriginEnvEmptyException}, and a malformed one
+ * an empty one {@see \BEAR\Csrf\Exception\EmptyAllowedOriginEnvException}, and a malformed one
  * {@see \BEAR\Csrf\Exception\InvalidAllowedOriginEnvException}.
  */
 final class SameOriginEnvModule extends AbstractModule

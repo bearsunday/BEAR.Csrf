@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
-use BEAR\Csrf\Exception\AllowedOriginEnvEmptyException;
 use BEAR\Csrf\Exception\CrossOriginForbiddenException;
+use BEAR\Csrf\Exception\EmptyAllowedOriginEnvException;
 use BEAR\Csrf\Exception\InvalidAllowedOriginEnvException;
 use BEAR\Csrf\Exception\InvalidAllowedOriginEnvNameException;
 use BEAR\Csrf\Fake\EnvArmedModule;
@@ -98,7 +98,7 @@ final class SameOriginEnvModuleTest extends TestCase
         try {
             $this->injector(self::module())->getInstance(AllowedOrigin::class);
             self::fail('No exception was thrown.');
-        } catch (AllowedOriginEnvEmptyException $e) {
+        } catch (EmptyAllowedOriginEnvException $e) {
             $this->assertSame(self::ENV_NAME, $e->envName);
         }
     }

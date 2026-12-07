@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf\Http;
 
-use BEAR\Csrf\Exception\AllowedOriginEnvEmptyException;
+use BEAR\Csrf\Exception\EmptyAllowedOriginEnvException;
 use BEAR\Csrf\Exception\InvalidAllowedOriginEnvException;
 use Override;
 use Ray\Di\ProviderInterface;
@@ -23,14 +23,14 @@ final readonly class EnvAllowedOriginProvider implements ProviderInterface
     }
 
     /**
-     * @throws AllowedOriginEnvEmptyException
+     * @throws EmptyAllowedOriginEnvException
      * @throws InvalidAllowedOriginEnvException
      */
     #[Override]
     public function get(): AllowedOrigin
     {
         if ($this->origin === '') {
-            throw new AllowedOriginEnvEmptyException($this->envName->name);
+            throw new EmptyAllowedOriginEnvException($this->envName->name);
         }
 
         if (OriginCanonicaliser::canonicaliseOrigin($this->origin) === null) {

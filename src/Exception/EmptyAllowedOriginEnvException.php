@@ -17,7 +17,7 @@ use RuntimeException;
  *
  * @see \BEAR\Csrf\SameOriginEnvModule
  */
-final class AllowedOriginEnvEmptyException extends RuntimeException
+final class EmptyAllowedOriginEnvException extends RuntimeException
 {
     public function __construct(public readonly string $envName)
     {

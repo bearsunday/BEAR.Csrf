@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf\Exception;
 
-use LogicException;
+use InvalidArgumentException;
 
 /**
  * The environment variable name given to SameOriginEnvModule cannot name a variable.
@@ -16,7 +16,7 @@ use LogicException;
  *
  * @see \BEAR\Csrf\SameOriginEnvModule
  */
-final class InvalidAllowedOriginEnvNameException extends LogicException
+final class InvalidAllowedOriginEnvNameException extends InvalidArgumentException
 {
     public function __construct(public readonly string $envName)
     {
