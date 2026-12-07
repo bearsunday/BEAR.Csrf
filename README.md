@@ -127,8 +127,8 @@ $this->install(new SameOriginModule('https://example.com'));
 ```
 
 An origin that is not `scheme://host[:port]` — a path, query, credentials, or
-an empty value — throws `InvalidArgumentException` when the module is
-constructed.
+an empty value — throws `BEAR\Csrf\Exception\InvalidAllowedOriginException`
+when the module is constructed.
 
 The interceptor stays bound either way; only the value decides. That is a
 contract, not an implementation detail, and a test pins it.

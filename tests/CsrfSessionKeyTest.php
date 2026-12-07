@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
-use InvalidArgumentException;
+use BEAR\Csrf\Exception\InvalidCsrfSessionKeyException;
 use PHPUnit\Framework\TestCase;
 
 final class CsrfSessionKeyTest extends TestCase
@@ -22,7 +22,7 @@ final class CsrfSessionKeyTest extends TestCase
     /** An empty key would silently collapse to $_SESSION[''] and share one token. */
     public function testEmptyNameIsRejected(): void
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(InvalidCsrfSessionKeyException::class);
 
         new CsrfSessionKey('');
     }

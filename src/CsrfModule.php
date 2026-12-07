@@ -6,6 +6,8 @@ namespace BEAR\Csrf;
 
 use BEAR\Csrf\Attribute\CsrfToken;
 use BEAR\Csrf\Attribute\SameOrigin;
+use BEAR\Csrf\Exception\InvalidCsrfSessionKeyException;
+use BEAR\Csrf\Exception\InvalidCsrfTokenFieldException;
 use BEAR\Csrf\Html\CsrfHiddenInput;
 use BEAR\Csrf\Http\AllowedOrigin;
 use BEAR\Csrf\Http\CompositeRequestToken;
@@ -40,7 +42,12 @@ final class CsrfModule extends AbstractModule
         parent::__construct();
     }
 
-    /** Both gates on: the token gate always, the same-origin gate against $allowedOrigin. */
+    /**
+     * Both gates on: the token gate always, the same-origin gate against $allowedOrigin.
+     *
+     * @throws InvalidCsrfTokenFieldException
+     * @throws InvalidCsrfSessionKeyException
+     */
     public static function withSameOriginCheck(
         string $allowedOrigin,
         string $tokenField = CsrfTokenField::DEFAULT_NAME,
@@ -53,6 +60,9 @@ final class CsrfModule extends AbstractModule
      * Token gate only. For a host with no browser origin to compare against — a CLI or a
      * machine-to-machine API — where the same-origin gate would reject every request rather
      * than protect it. The token gate stays on either way; the two are independent defences.
+     *
+     * @throws InvalidCsrfTokenFieldException
+     * @throws InvalidCsrfSessionKeyException
      */
     public static function withoutSameOriginCheck(
         string $tokenField = CsrfTokenField::DEFAULT_NAME,

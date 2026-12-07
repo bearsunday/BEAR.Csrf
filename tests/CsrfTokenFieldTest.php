@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
+use BEAR\Csrf\Exception\InvalidCsrfTokenFieldException;
 use BEAR\Csrf\Http\CsrfTokenField;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -22,47 +22,32 @@ final class CsrfTokenFieldTest extends TestCase
         $this->assertSame('csrfToken', (new CsrfTokenField('csrfToken'))->name);
     }
 
-    public function testEmptyNameIsRejected(): void
+    #[DataProvider('rejectedNames')]
+    public function testNameThatWouldNotSurviveFormSubmissionIsRejected(string $name): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('must not be empty');
-
-        new CsrfTokenField('');
+        try {
+            new CsrfTokenField($name);
+            $this->fail('No exception thrown');
+        } catch (InvalidCsrfTokenFieldException $e) {
+            $this->assertSame($name, $e->name);
+        }
     }
 
-    /** PHP stores "csrf.token" and "csrf token" as "csrf_token", and "csrf[token]" as an array. */
-    #[DataProvider('namesPhpRewrites')]
-    public function testNamePhpWouldRewriteIsRejected(string $name): void
+    /**
+     * PHP stores "csrf.token" and "csrf token" as "csrf_token", and "csrf[token]" as an array.
+     * Browsers overwrite "_charset_" with the form encoding.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function rejectedNames(): iterable
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('would not survive form submission');
-
-        new CsrfTokenField($name);
-    }
-
-    /** @return iterable<string, array{string}> */
-    public static function namesPhpRewrites(): iterable
-    {
+        yield 'empty' => [''];
         yield 'dot' => ['csrf.token'];
         yield 'space' => ['csrf token'];
         yield 'brackets' => ['csrf[token]'];
         yield 'trailing newline' => ["csrf_token\n"];
-    }
-
-    #[DataProvider('charsetNames')]
-    public function testCharsetNameIsRejected(string $name): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('is reserved');
-
-        new CsrfTokenField($name);
-    }
-
-    /** @return iterable<string, array{string}> */
-    public static function charsetNames(): iterable
-    {
-        yield 'lower' => ['_charset_'];
-        yield 'upper' => ['_CHARSET_'];
+        yield 'charset lower' => ['_charset_'];
+        yield 'charset upper' => ['_CHARSET_'];
     }
 
     public function testHyphenatedNameIsAccepted(): void
