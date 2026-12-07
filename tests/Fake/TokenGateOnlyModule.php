@@ -18,5 +18,6 @@ final class TokenGateOnlyModule extends AbstractModule
     {
         $this->install(CsrfModule::withoutSameOriginCheck());
         $this->bind(CsrfTokenInterface::class)->to(FakeCsrfToken::class)->in(Scope::SINGLETON);
+        $this->bind(WiredResource::class);
     }
 }

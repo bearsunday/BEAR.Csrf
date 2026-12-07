@@ -8,7 +8,7 @@ use BEAR\Csrf\SameOriginEnvModule;
 use Override;
 use Ray\Di\AbstractModule;
 
-/** A production context over the shared module. WiredResource is bound so the compiler emits a script for it. */
+/** A production context over the shared module. */
 final class EnvArmedModule extends AbstractModule
 {
     public function __construct(private readonly string $envName, AbstractModule $shared)
@@ -20,6 +20,5 @@ final class EnvArmedModule extends AbstractModule
     protected function configure(): void
     {
         $this->install(new SameOriginEnvModule($this->envName));
-        $this->bind(WiredResource::class);
     }
 }
