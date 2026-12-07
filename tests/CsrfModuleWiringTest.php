@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BEAR\Csrf;
 
 use BEAR\Csrf\Exception\CrossOriginForbiddenException;
+use BEAR\Csrf\Exception\InvalidAllowedOriginException;
 use BEAR\Csrf\Exception\MissingCsrfTokenForbiddenException;
 use BEAR\Csrf\Fake\ArmingContextModule;
 use BEAR\Csrf\Fake\RenamedFieldModule;
@@ -12,7 +13,6 @@ use BEAR\Csrf\Fake\TestCsrfModule;
 use BEAR\Csrf\Fake\TokenGateOnlyModule;
 use BEAR\Csrf\Fake\WiredResource;
 use BEAR\Csrf\Html\CsrfHiddenInput;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Ray\Di\AbstractModule;
 use Ray\Di\Injector;
@@ -144,12 +144,16 @@ final class CsrfModuleWiringTest extends TestCase
      * CsrfTokenField rejects a name that cannot survive submission in its own constructor,
      * before it is ever bound. SameOriginModule matches that: a malformed origin fails at
      * wiring time, not on the first #[SameOrigin] request that reaches the interceptor.
+     * The value stays out of the message, because it can carry credentials.
      */
     public function testSameOriginModuleRejectsAMalformedOriginAtConstruction(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
-        new SameOriginModule('https://example.com/path');
+        try {
+            new SameOriginModule('https://user:secret@example.com/path');
+            $this->fail('No exception thrown');
+        } catch (InvalidAllowedOriginException $e) {
+            $this->assertSame('', $e->getMessage());
+        }
     }
 
     /** The field a template renders is the one the interceptor reads: both come from the module. */

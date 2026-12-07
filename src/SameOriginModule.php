@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
+use BEAR\Csrf\Exception\InvalidAllowedOriginException;
 use BEAR\Csrf\Http\AllowedOrigin;
 use BEAR\Csrf\Http\OriginCanonicaliser;
-use InvalidArgumentException;
 use Override;
 use Ray\Di\AbstractModule;
-
-use function sprintf;
 
 /**
  * Arms the `#[SameOrigin]` gate from a context module.
@@ -34,15 +32,13 @@ use function sprintf;
  */
 final class SameOriginModule extends AbstractModule
 {
+    /** @throws InvalidAllowedOriginException */
     public function __construct(private readonly string $origin)
     {
         parent::__construct();
 
         if (OriginCanonicaliser::canonicaliseOrigin($this->origin) === null) {
-            throw new InvalidArgumentException(sprintf(
-                'Same-origin policy: "%s" is not a valid origin — scheme://host, no path, query, or credentials.',
-                $this->origin,
-            ));
+            throw new InvalidAllowedOriginException();
         }
     }
 

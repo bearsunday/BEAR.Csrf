@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
-use InvalidArgumentException;
+use BEAR\Csrf\Exception\InvalidCsrfSessionKeyException;
 
 /**
  * Session slot holding the issued token.
@@ -20,11 +20,12 @@ final readonly class CsrfSessionKey
     /** Default session key shared with {@see CsrfModule}. */
     public const DEFAULT_NAME = 'bear_csrf_token';
 
+    /** @throws InvalidCsrfSessionKeyException */
     public function __construct(
         public string $name = self::DEFAULT_NAME,
     ) {
         if ($this->name === '') {
-            throw new InvalidArgumentException('CSRF session key must not be empty.');
+            throw new InvalidCsrfSessionKeyException($this->name);
         }
     }
 }

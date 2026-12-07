@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Requires ray/di 2.25 or later.
+- `SameOriginModule`, `CsrfTokenField`, and `CsrfSessionKey` throw
+  `InvalidAllowedOriginException`, `InvalidCsrfTokenFieldException`, and
+  `InvalidCsrfSessionKeyException` from `BEAR\Csrf\Exception`. Each extends
+  `InvalidArgumentException`, so existing `catch` blocks keep working; the
+  message is the field name or session key, and empty for the origin.
 
 ## [0.2.0] - 2026-10-22
 
