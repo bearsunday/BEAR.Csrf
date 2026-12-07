@@ -17,5 +17,6 @@ final class TestCsrfModule extends AbstractModule
     {
         $this->install(CsrfModule::withSameOriginCheck('https://example.com'));
         $this->bind(CsrfTokenInterface::class)->to(FakeCsrfToken::class)->in(Scope::SINGLETON);
+        $this->bind(WiredResource::class);
     }
 }
