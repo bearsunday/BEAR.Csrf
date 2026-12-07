@@ -10,7 +10,7 @@
     ],
     "require": {
         "php": "^8.2",
-        "ray/di": "^2.18",
+        "ray/di": "^2.25",
         "bear/resource": "^1.32",
         "ray/aop": "^2.18",
         "ext-session": "*"

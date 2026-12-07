@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace BEAR\Csrf;
 
+use BEAR\Csrf\Exception\AllowedOriginEnvEmptyException;
 use BEAR\Csrf\Exception\CrossOriginForbiddenException;
-use BEAR\Csrf\Exception\LogicException;
+use BEAR\Csrf\Exception\InvalidAllowedOriginEnvException;
+use BEAR\Csrf\Exception\InvalidAllowedOriginEnvNameException;
 use BEAR\Csrf\Fake\EnvArmedModule;
 use BEAR\Csrf\Fake\TokenGateOnlyModule;
 use BEAR\Csrf\Fake\WiredResource;
 use BEAR\Csrf\Http\AllowedOrigin;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Ray\Compiler\CompiledInjector;
 use Ray\Compiler\Compiler;
 use Ray\Di\AbstractModule;
+use Ray\Di\Exception\EnvNotFound;
 use Ray\Di\Injector;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -79,25 +81,49 @@ final class SameOriginEnvModuleTest extends TestCase
         $this->injector(self::module())->getInstance(WiredResource::class)->onDelete();
     }
 
-    /** @return array<string, array{string|null}> */
-    public static function unusableValues(): array
+    public function testUnsetVariableThrowsEnvNotFound(): void
+    {
+        try {
+            $this->injector(self::module())->getInstance(AllowedOrigin::class);
+            self::fail('No exception was thrown.');
+        } catch (EnvNotFound $e) {
+            $this->assertSame(self::ENV_NAME, $e->getMessage());
+        }
+    }
+
+    public function testEmptyVariableThrows(): void
+    {
+        putenv(self::ENV_NAME . '=');
+
+        try {
+            $this->injector(self::module())->getInstance(AllowedOrigin::class);
+            self::fail('No exception was thrown.');
+        } catch (AllowedOriginEnvEmptyException $e) {
+            $this->assertSame(self::ENV_NAME, $e->envName);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function malformedValues(): array
     {
         return [
-            'unset' => [null],
-            'empty' => [''],
             'path' => ['https://example.com/path'],
             'no scheme' => ['example.com'],
+            'credentials' => ['https://user:secret@example.com'],
         ];
     }
 
-    #[DataProvider('unusableValues')]
-    public function testUnusableValueThrows(string|null $value): void
+    #[DataProvider('malformedValues')]
+    public function testMalformedVariableThrows(string $value): void
     {
-        putenv($value === null ? self::ENV_NAME : self::ENV_NAME . '=' . $value);
+        putenv(self::ENV_NAME . '=' . $value);
 
-        $this->expectException(LogicException::class);
-
-        $this->injector(self::module())->getInstance(AllowedOrigin::class);
+        try {
+            $this->injector(self::module())->getInstance(AllowedOrigin::class);
+            self::fail('No exception was thrown.');
+        } catch (InvalidAllowedOriginEnvException $e) {
+            $this->assertSame(self::ENV_NAME, $e->envName);
+        }
     }
 
     /** @return array<string, array{string}> */
@@ -112,9 +138,12 @@ final class SameOriginEnvModuleTest extends TestCase
     #[DataProvider('invalidNames')]
     public function testInvalidVariableNameIsRejectedAtConstruction(string $envName): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
-        new SameOriginEnvModule($envName);
+        try {
+            new SameOriginEnvModule($envName);
+            self::fail('No exception was thrown.');
+        } catch (InvalidAllowedOriginEnvNameException $e) {
+            $this->assertSame($envName, $e->envName);
+        }
     }
 
     /**

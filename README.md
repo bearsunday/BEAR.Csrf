@@ -36,6 +36,11 @@ than protect it. Say so explicitly; the token gate stays on either way:
 $this->install(CsrfModule::withoutSameOriginCheck());
 ```
 
+A context that does not check the origin, such as development, installs
+neither `SameOriginModule` nor `SameOriginEnvModule` over this, so the origin
+goes unchecked while the token gate runs. An empty origin is not a way to turn
+the check off: both modules reject it.
+
 `tokenField` defaults to `_csrf_token` and `sessionKey` to `bear_csrf_token`.
 Override either when an existing wire name or session layout requires it:
 
@@ -93,16 +98,17 @@ $this->install(new SameOriginEnvModule('APP_ORIGIN'));
 ```
 
 When production compiles the DI container, use `SameOriginEnvModule`. It takes
-the *name* of an environment variable and reads it with `getenv()` when the
-injector first resolves `AllowedOrigin`, so the compiled container uses the
-origin of the environment it runs in. A value passed to `SameOriginModule` is
-fixed when the container is compiled. An unset, empty, or malformed variable
-throws `BEAR\Csrf\Exception\LogicException` when `AllowedOrigin` is first
-resolved. With a compiled container that can be when a Resource with a
-`#[SameOrigin]` method is created, so a `GET` can fail even when only `onPost`
-carries the attribute. A build step that creates such a Resource — `composer
-compile` does, for some or all Resources depending on the bear/package
-version — needs the variable too.
+the *name* of an environment variable and reads it with Ray.Di's `EnvProvider`
+when the injector first resolves `AllowedOrigin`, so the compiled container
+uses the origin of the environment it runs in. A value passed to
+`SameOriginModule` is fixed when the container is compiled. When
+`AllowedOrigin` is first resolved, an unset variable throws Ray.Di's
+`EnvNotFound`, an empty one `AllowedOriginEnvEmptyException`, and a malformed
+one `InvalidAllowedOriginEnvException` (both in `BEAR\Csrf\Exception`). With a
+compiled container that can be when a Resource with a `#[SameOrigin]` method is
+created, so a `GET` can fail even when only `onPost` carries the attribute. A
+build step that creates such a Resource — `composer compile` does, for some or
+all Resources depending on the bear/package version — needs the variable too.
 
 Install either module before `CsrfModule` in the same module, with
 `override()`, or from a context module that wraps the shared module: installed
